@@ -1,0 +1,20 @@
+{
+  "name": "yes-cafe-system",
+  "version": "1.0.0",
+  "description": "He thong quan li ca lam Yes Cafe",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.3",
+    "msnodesqlv8": "^6.3.1",
+    "mssql": "^10.0.1",
+    "pg": "^8.23.1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

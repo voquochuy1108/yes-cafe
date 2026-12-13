@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yes Cafe — Đăng ký ca làm việc</title>
+    <style>
+        :root {
+            --bg: #f6f3ee;
+            --surface: #ffffff;
+            --surface-soft: #f1ebe2;
+            --text: #1e1a15;
+            --muted: #6c6358;
+            --line: #e4ddd2;
+            --coffee: #6f472b;
+            --coffee-hover: #58361f;
+            --coffee-soft: #efe3d6;
+            --ok-bg: #edf7f0;
+            --ok-line: #b5dec0;
+            --ok-text: #1c5e30;
+            --err-bg: #fdf0ef;
+            --err-line: #f2c1bd;
+            --err-text: #a4241b;
+            --warn-bg: #fff8eb;
+            --warn-line: #f3d79c;
+            --warn-text: #8c5600;
+            --radius: 14px;
+            --shadow: 0 6px 24px rgba(30, 26, 21, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        /* Đăng nhập */
+        #login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(180deg, #f2ece3 0%, #faf8f5 100%);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 390px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .live-clock-login {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .login-card h1 {
+            margin: 0 0 6px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .login-sub {
+            margin: 0 0 20px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d6cdc0;
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--coffee);
+            box-shadow: 0 0 0 3px rgba(111, 71, 43, 0.12);
+        }
+
+        button {
+            padding: 10px 15px;
+            border: 1px solid var(--coffee);
+            background: var(--coffee);
+            color: #fff;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--coffee-hover);
+        }
+
+        /* Nút bị khóa: xám màu hẳn và không cho bấm nữa */
+        button:disabled,
+        button.locked-gray {
+            background: #d8d3cb;
+            border-color: #c5bfb5;
+            color: #6f695f;
+            opacity: 1;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        button.ghost {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--line);
+        }
+
+        button.ghost:hover:not(:disabled) {
+            background: var(--surface-soft);
+        }
+
+        button.danger-ghost {
+            background: var(--err-bg);
+            color: var(--err-text);
+            border-color: var(--err-line);
+        }
+
+        button.danger-ghost:hover:not(:disabled) {
+            background: #f9dfdc;
+        }
+
+        button.sm {
+            padding: 6px 11px;
+            font-size: 12.5px;
+            border-radius: 8px;
+        }
+
+        /* Ứng dụng */
+        #app-screen {
+            display: none;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .topbar-inner {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-left, .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .clock-pill {
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .role-tag {
+            background: var(--coffee-soft);
+            color: var(--coffee);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .wrap {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 24px 20px 44px;
+        }
+
+        .page-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .page-head h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .page-head p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        #message-box {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            font-weight: 500;
+            background: var(--ok-bg);
+            border: 1px solid var(--ok-line);
+            color: var(--ok-text);
+        }
+
+        #message-box.error {
+            background: var(--err-bg);
+            border-color: var(--err-line);
+            color: var(--err-text);
+        }
+
+        .notice-banner {
+            display: none;
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-line);
+            color: var(--warn-text);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin-bottom: 20px;
+        }
+
+        .notice-banner h4 {
+            margin: 0 0 8px;
+            font-size: 15px;
+        }
+
+        .notice-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #fff;
+            border: 1px solid #f0dfb6;
+            border-radius: 10px;
+            padding: 9px 12px;
+            margin-top: 8px;
+            font-size: 13.5px;
+            color: var(--text);
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            margin: 0 0 14px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .big-calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .day-tile {
+            border: 1px solid var(--line);
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: left;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-height: 128px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+        }
+
+        .day-tile:hover {
+            border-color: var(--coffee);
+            box-shadow: 0 6px 18px rgba(111, 71, 43, 0.12);
+            transform: translateY(-1px);
+            background: #fffdfb;
+        }
+
+        .day-tile.selected {
+            border: 2px solid var(--coffee);
+            background: #fdf9f4;
+        }
+
+        .day-num {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .day-thu {
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        .day-meta {
+            margin-top: auto;
+            font-size: 12px;
+            color: var(--coffee);
+            font-weight: 600;
+        }
+
+        .day-detail-panel {
+            display: none;
+            margin-top: 16px;
+            border: 1px solid var(--line);
+            background: var(--surface-soft);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .day-detail-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .shift-choices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 12px;
+        }
+
+        .shift-box {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .shift-box-title {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .shift-box-time {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .assigned-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-top: 6px;
+            font-size: 12.5px;
+        }
+
+        .table-box {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            background: var(--surface);
+        }
+
+        th, td {
+            padding: 11px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        th {
+            background: var(--surface-soft);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #fcfaf7;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--surface-soft);
+            color: var(--muted);
+        }
+
+        .badge.preview {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+        }
+
+        .badge.ok {
+            background: var(--ok-bg);
+            color: var(--ok-text);
+        }
+
+        .badge.reject {
+            background: var(--err-bg);
+            color: var(--err-text);
+        }
+
+        .slot-lines {
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        .slot-lines div {
+            margin-bottom: 2px;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(30, 26, 21, 0.45);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-card h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .modal-card p {
+            margin: 0 0 14px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- ĐĂNG NHẬP -->
+    <section id="login-screen">
+        <div class="login-card">
+            <div id="login-live-clock" class="live-clock-login"></div>
+            <h1>Yes Cafe</h1>
+            <p class="login-sub">Nhập mã nhân viên và mật khẩu để tiếp tục.</p>
+
+            <div class="field">
+                <label for="login-manv">Mã nhân viên</label>
+                <input id="login-manv" type="text" autocomplete="off" />
+            </div>
+
+            <div class="field">
+                <label for="login-matkhau">Mật khẩu</label>
+                <input id="login-matkhau" type="password" autocomplete="new-password" />
+            </div>
+
+            <div id="login-error" style="color:var(--err-text);font-size:13px;margin-bottom:12px;"></div>
+
+            <button type="button" style="width:100%;" onclick="submitLogin()">Đăng nhập</button>
+        </div>
+    </section>
+
+    <!-- ỨNG DỤNG CHÍNH -->
+    <section id="app-screen">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="topbar-left">
+                    <strong>Yes Cafe</strong>
+                    <span id="auth-status"></span>
+                    <span id="role-badge" class="role-tag"></span>
+                </div>
+                <div class="topbar-right">
+                    <span id="live-clock" class="clock-pill"></span>
+                    <button type="button" class="ghost sm" onclick="logoutUser()">Đăng xuất</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="wrap">
+            <div id="message-box"></div>
+
+            <!-- THÔNG BÁO PASS CA ĐÃ ĐƯỢC THÔNG QUA -->
+            <div id="approved-pass-notices" class="notice-banner">
+                <h4>Thông báo ca pass đã được thông qua</h4>
+                <div id="approved-pass-list"></div>
+            </div>
+
+            <!-- GIAO DIỆN QUẢN LÍ -->
+            <div id="manager-view" style="display:none;">
+                <div class="page-head">
+                    <div>
+                        <h2>Quản lý điều phối ca</h2>
+                        <p id="manager-schedule-note">Tuần mới từ Thứ Hai 21/12/2026</p>
+                    </div>
+                    <div class="actions-row">
+                        <button type="button" class="ghost" onclick="toggleManagerPreviewCalendar()">Xem trước lịch phân công</button>
+                        <button type="button" onclick="publishSchedule()">Công bố lịch</button>
+                        <button type="button" class="ghost" onclick="moveToNextWeek()">Chuyển tuần mới</button>
+                    </div>
+                </div>
+
+                <!-- LỊCH XEM TRƯỚC: QUẢN LÍ CÓ QUYỀN XÓA CA ĐÃ ĐĂNG KÝ -->
+                <div id="manager-preview-card" class="card" style="display:none;">
+                    <div class="day-detail-head" style="margin-bottom:14px;">
+                        <h3 class="card-title" style="margin:0;">Lịch xem trước — Nhấn vào ngày để xem và xóa ca đã đăng ký</h3>
+                        <button type="button" class="ghost sm" onclick="toggleManagerPreviewCalendar(false)">Thu gọn</button>
+                    </div>
+                    <div id="manager-big-calendar" class="big-calendar-grid"></div>
+                    <div id="manager-day-detail" class="day-detail-panel"></div>
+                </div>
+
+                <!-- DUYỆT ĐƠN PASS CA: THÔNG QUA HOẶC TỪ CHỐI -->
+                <div class="card">
+                    <h3 class="card-title">Duyệt đơn pass ca</h3>
+                    <div class="table-box">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ca làm</th>
+                                    <th>Nhân viên gửi</th>
+                                    <th>Lý do pass ca</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác duyệt</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manager-pass-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Lương tự động theo từng khung ca</h3>
+                    <div class="table-box">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nhân viên</th>
+                                    <th>Chi tiết theo từng khung</th>
+                                    <th>Tổng ca</th>
+                                    <th>Tổng giờ</th>
+                                    <th>Tổng lương</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manager-luong-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GIAO DIỆN NHÂN VIÊN -->
+            <div id="staff-view" style="display:none;">
+                <div class="page-head">
+                    <div>
+                        <h2 id="staff-week-title">Đăng ký ca làm việc</h2>
+                        <p>Nhấn vào từng ngày trên lịch để chọn khung ca trong ngày</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Lịch đăng ký ca (dd/mm/yyyy)</h3>
+                    <div id="staff-big-calendar" class="big-calendar-grid"></div>
+                    <div id="staff-day-panel" class="day-detail-panel"></div>
+                </div>
+
+                <!-- KHUNG CA ĐĂNG KÝ CỦA BẠN -->
+                <div class="card">
+                    <h3 class="card-title">Ca đăng ký của bạn</h3>
+                    <div class="table-box">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ngày</th>
+                                    <th>Khung giờ</th>
+                                    <th>Trạng thái</th>
+                                    <th>Pass ca</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-my-shifts-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- LỊCH SỬ ĐĂNG KÝ CA -->
+                <div class="card">
+                    <h3 class="card-title">Lịch sử đăng ký ca</h3>
+                    <div class="table-box">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ngày</th>
+                                    <th>Khung giờ</th>
+                                    <th>Thời điểm đăng ký</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ghi chú / Thời điểm xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-history-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Lương tự động theo từng khung ca của bạn</h3>
+                    <div class="table-box">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Chi tiết theo từng khung</th>
+                                    <th>Tổng ca</th>
+                                    <th>Tổng giờ</th>
+                                    <th>Lương dự kiến</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-luong-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- MODAL XÁC NHẬN -->
+    <div id="confirm-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 id="confirm-title">Xác nhận</h3>
+            <p id="confirm-text"></p>
+            <div class="modal-actions">
+                <button type="button" class="ghost" onclick="closeConfirmModal()">Hủy</button>
+                <button type="button" id="confirm-ok-btn">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL NHẬP LÝ DO PASS CA -->
+    <div id="pass-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3>Gửi yêu cầu pass ca</h3>
+            <p id="pass-shift-info"></p>
+            <div class="field">
+                <label for="pass-reason-input">Lý do pass ca</label>
+                <input id="pass-reason-input" type="text" />
+            </div>
+            <div id="pass-modal-error" style="color:var(--err-text);font-size:13px;"></div>
+            <div class="modal-actions">
+                <button type="button" class="ghost" onclick="closePassModal()">Hủy</button>
+                <button type="button" onclick="submitPassReason()">Gửi lên quản lí</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=20261213-6"></script>
+</body>
+</html>
